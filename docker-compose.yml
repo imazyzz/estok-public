@@ -1,0 +1,19 @@
+# Postgres local só para desenvolvimento. Credenciais abaixo não valem para outros ambientes.
+services:
+  db:
+    image: postgres:17
+    container_name: giro-db
+    environment:
+      POSTGRES_USER: giro
+      POSTGRES_PASSWORD: giro
+      POSTGRES_DB: giro
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - giro-pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U giro"]
+      interval: 3s
+      retries: 10
+volumes:
+  giro-pgdata:

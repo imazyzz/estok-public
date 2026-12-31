@@ -1,0 +1,12 @@
+.git
+.next
+node_modules
+.env*
+!.env.example
+graphify-out
+.claude
+docs
+*.tsbuildinfo
+Dockerfile
+.dockerignore
+docker-compose.yml
