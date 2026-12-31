@@ -29,10 +29,25 @@ The trade-in credit sets the A54’s acquisition cost. Its asking price of
 R$ 1,250 leaves **R$ 350 in potential profit**. The dashboard keeps this
 estimate separate from the profit on the S23.
 
-Estok stores money in integer cents and saves each item’s cost at the time
-of sale. The [sale tests](src/features/vendas/service.db.test.ts) cover
-trade-ins and split payments. The [dashboard calculations](src/features/painel/calc.ts)
-show how fees and costs affect profit.
+## System design
+
+One Next.js application handles checkout and reporting. The
+[Server Action](src/app/vendas/actions.ts) checks the session on every
+submission. The [sale service](src/features/vendas/service.ts) validates
+the payment split in integer cents before opening a PostgreSQL transaction.
+
+![Sale flow from React through Next.js to PostgreSQL. A successful sale adds the A54 to stock. A duplicate trade-in IMEI rolls back the sale.](docs/readme/system-design.png)
+
+**What if two people try to sell the same S23?** The service locks stock
+rows in ID order with `SELECT FOR UPDATE`. The second checkout waits, then
+checks availability again. If the first sale commits, the second checkout
+finds the phone sold. The [PostgreSQL tests](src/features/vendas/service.db.test.ts)
+cover this race and a duplicate trade-in IMEI.
+
+**How does the dashboard avoid double counting?** Each sale item stores
+its cost at checkout. Joining the S23 directly to both payments would count
+its R$ 1,720 cost twice. The [dashboard query](src/features/painel/service.ts)
+totals costs and fees separately before joining them to each sale.
 
 ## Run locally
 
